@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNF News Hub - Friday Night Funkin' Notícias</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --fnf-blue: #00ffff;
+            --fnf-pink: #ff00ff;
+            --fnf-red: #ff0040;
+            --fnf-dark: #1a0b2e;
+            --fnf-darker: #0d0518;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--fnf-darker);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* FUNDO ANIMADO ESTILO FNF */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                var(--fnf-darker);
+        }
+        
+        .grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridScroll 10s linear infinite;
+        }
+        
+        @keyframes gridScroll {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* HEADER */
+        header {
+            background: linear-gradient(180deg, rgba(26, 11, 46, 0.95), transparent);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--fnf-pink);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.3), transparent);
+            animation: headerGlow 3s infinite;
+        }
+        
+        @keyframes headerGlow {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--fnf-blue), var(--fnf-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            animation: logoBounce 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .subtitle {
+            margin-top: 10px;
+            color: var(--fnf-blue);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+        }
+        
+        /* TIMER DE ATUALIZAÇÃO */
+        .update-timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--fnf-blue);
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .timer-label {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+        
+        .timer-count {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--fnf-blue);
+            margin-top: 5px;
+        }
+        
+        .update-btn {
+            margin-top: 10px;
+            padding: 8px 20px;
+            background: var(--fnf-pink);
+            border: none;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .update-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--fnf-pink);
+        }
+        
+        /* MAIN */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* HERO NEWS (DESTAQUE) */
+        .hero-news {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.1));
+            border: 2px solid var(--fnf-pink);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            animation: heroPulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes heroPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 255, 0.3); }
+            50% { box-shadow: 0 0 60px rgba(0, 255, 255, 0.5); }
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: var(--fnf-red);
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            margin-bottom: 20px;
+            animation: badgeShake 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes badgeShake {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+        
+        .hero-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.8rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 20px var(--fnf-blue);
+        }
+        
+        .hero-meta {
+            display: flex;
+            gap: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero-excerpt {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* NEWS GRID */
+        .section-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            margin: 40px 0 30px;
+            padding-left: 20px;
+            border-left: 5px solid var(--fnf-blue);
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .news-card:hover::before {
+            left: 100%;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--fnf-blue);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+        }
+        
+        .news-category {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--fnf-blue);
+            color: var(--fnf-darker);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .news-category.mod { background: #00ff00; }
+        .news-category.update { background: var(--fnf-pink); }
+        .news-category.event { background: #ffff00; color: #000; }
+        .news-category.character { background: #ff6600; }
+        
+        .news-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .news-date {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .news-excerpt {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+        
+        .news-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--fnf-blue);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .news-link:hover {
+            color: var(--fnf-pink);
+            text-shadow: 0 0 10px var(--fnf-pink);
+        }
+        
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .loading-text {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--fnf-blue);
+            animation: loadingBlink 1s infinite;
+        }
+        
+        @keyframes loadingBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+            margin-top: 60px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .social-links a {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--fnf-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--fnf-blue);
+            transform: rotate(360deg) scale(1.2);
+            box-shadow: 0 0 30px var(--fnf-blue);
+        }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--fnf-darker);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--fnf-blue), var(--fnf-pink));
+            border-radius: 6px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .logo { font-size: 1rem; }
+            .hero-title { font-size: 1.2rem; }
+            .news-grid { grid-template-columns: 1fr; }
+            .update-timer { position: relative; top: 0; right: 0; margin: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="grid-lines"></div>
+    </div>
+    
+    <!-- Timer de Atualização -->
+    <div class="update-timer">
+        <div class="timer-label">Próxima atualização em:</div>
+        <div class="timer-count" id="timer">20:00</div>
+        <button class="update-btn" onclick="forceUpdate()">🔄 ATUALIZAR AGORA</button>
+    </div>
+    
+    <header>
+        <div class="logo">🎤 FNF NEWS HUB</div>
+        <div class="subtitle">Friday Night Funkin' Notícias em Tempo Real</div>
+    </header>
+    
+    <main>
+        <!-- Notícia em Destaque -->
+        <article class="hero-news" id="heroNews">
+            <div class="loading">
+                <div class="loading-text">CARREGANDO...</div>
+            </div>
+        </article>
+        
+        <!-- Lista de Notícias -->
+        <h2 class="section-title">📰 ÚLTIMAS NOTÍCIAS</h2>
+        <div class="news-grid" id="newsGrid">
+            <div class="loading">
+                <div class="loading-text">CARREGANDO...</div>
+            </div>
+        </div>
+        
+        <!-- Mods Populares -->
+        <h2 class="section-title">🔥 MODS EM ALTA</h2>
+        <div class="news-grid" id="modsGrid">
+            <div class="loading">
+                <div class="loading-text">CARREGANDO...</div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="social-links">
+            <a href="https://twitter.com/ninja_muffin99" target="_blank">🐦</a>
+            <a href="https://www.newgrounds.com/portal/view/770371" target="_blank">🎮</a>
+            <a href="https://github.com/FunkinCrew/Funkin" target="_blank">💻</a>
+        </div>
+        <p style="color: #666; font-size: 0.9rem;">
+            FNF News Hub não é afiliado ao Friday Night Funkin' oficial.<br>
+            Todas as notícias são coletadas de fontes públicas.
+        </p>
+    </footer>
+    
+    <script>
+        // ==========================================
+        // BANCO DE DADOS SIMULADO (MOCK)
+        // Na versão real, isso viria de uma API
+        // ==========================================
+        
+        const fnfNewsDatabase = [
+            {
+                id: 1,
+                title: "Friday Night Funkin' Week 8 Finalmente Anunciada!",
+                category: "update",
+                date: new Date().toISOString(),
+                excerpt: "A tão esperada Week 8 foi confirmada pelo ninjamuffin99! Novos personagens, 3 músicas inéditas e uma mecânica secreta que vai mudar tudo.",
+                source: "Twitter @ninja_muffin99",
+                isHero: true,
+                image: "week8-teaser"
+            },
+            {
+                id: 2,
+                title: "VS Sonic.EXE 3.0 - Mod Cancelado ou Continua?",
+                category: "mod",
+                date: new Date(Date.now() - 3600000).toISOString(),
+                excerpt: "Desenvolvedores do mod mais famoso de FNF dão sinais contraditórios sobre o futuro da atualização 3.0.",
+                source: "GameBanana"
+            },
+            {
+                id: 3,
+                title: "Novo Personagem: Girlfriend's Mom Retorna!",
+                category: "character",
+                date: new Date(Date.now() - 7200000).toISOString(),
+                excerpt: "Daddy Dearest não é mais o único vilão da família. Mommy Mearest volta com novas músicas desafiadoras.",
+                source: "FNF Wiki"
+            },
+            {
+                id: 4,
+                title: "Torneio Mundial de FNF - Inscrições Abertas",
+                category: "event",
+                date: new Date(Date.now() - 10800000).toISOString(),
+                excerpt: "Competidores de todo o mundo se reunirão para disputar o título de melhor jogador de Friday Night Funkin'.",
+                source: "FNF Community"
+            },
+            {
+                id: 5,
+                title: "Indie Cross Mod - Cuphead, Sans e Bendy Juntos!",
+                category: "mod",
+                date: new Date(Date.now() - 14400000).toISOString(),
+                excerpt: "O mod que junta três ícones dos jogos indie acaba de receber uma atualização massiva com novas mecânicas.",
+                source: "GameBanana"
+            },
+            {
+                id: 6,
+                title: "Engine Psych Engine 0.7 - Novidades",
+                category: "update",
+                date: new Date(Date.now() - 18000000).toISOString(),
+                excerpt: "ShadowMario anuncia novas features para a engine mais popular de FNF, incluindo suporte a shaders.",
+                source: "GitHub"
+            }
+        ];
+        
+        const popularMods = [
+            {
+                id: 101,
+                title: "VS Impostor V4",
+                category: "mod",
+                date: new Date(Date.now() - 86400000).toISOString(),
+                excerpt: "Among Us invade FNF com 50+ músicas e personagens jogáveis! Download já disponível.",
+                downloads: "2.5M+"
+            },
+            {
+                id: 102,
+                title: "Hypno's Lullaby",
+                category: "mod",
+                date: new Date(Date.now() - 172800000).toISOString(),
+                excerpt: "Mod de terror baseado em creepypastas de Pokémon. Muito bem produzido e assustador!",
+                downloads: "1.8M+"
+            },
+            {
+                id: 103,
+                title: "VS Whitty Definitive Edition",
+                category: "mod",
+                date: new Date(Date.now() - 259200000).toISOString(),
+                excerpt: "O clássico Whitty voltou! Todas as músicas remasterizadas com novas charts.",
+                downloads: "3.2M+"
+            },
+            {
+                id: 104,
+                title: "Entity Origins: BREAKOUT",
+                category: "mod",
+                date: new Date(Date.now() - 345600000).toISOString(),
+                excerpt: "A.G.O.T.I. e outros personagens originais em uma história épica de fugas.",
+                downloads: "900K+"
+            }
+        ];
+        
+        // ==========================================
+        // FUNÇÕES DO SITE
+        // ==========================================
+        
+        let nextUpdate = 20 * 60; // 20 minutos em segundos
+        let timerInterval;
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function updateTimer() {
+            document.getElementById('timer').textContent = formatTime(nextUpdate);
+            if (nextUpdate > 0) {
+                nextUpdate--;
+            } else {
+                fetchNews();
+                nextUpdate = 20 * 60;
+            }
+        }
+        
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diff = (now - date) / 1000; // segundos
+            
+            if (diff < 60) return 'Agora mesmo';
+            if (diff < 3600) return `${Math.floor(diff / 60)} min atrás`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} horas atrás`;
+            return date.toLocaleDateString('pt-BR');
+        }
+        
+        function createNewsCard(news, isHero = false) {
+            if (isHero) {
+                return `
+                    <span class="hero-badge">🔥 DESTAQUE</span>
+                    <h1 class="hero-title">${news.title}</h1>
+                    <div class="hero-meta">
+                        <span>📅 ${formatDate(news.date)}</span>
+                        <span>📰 ${news.source}</span>
+                        <span>🏷️ ${news.category.toUpperCase()}</span>
+                    </div>
+                    <p class="hero-excerpt">${news.excerpt}</p>
+                    <a href="#" class="news-link" style="margin-top: 20px; font-size: 1.1rem;">→ Ler mais</a>
+                `;
+            }
+            
+            return `
+                <div class="news-card">
+                    <span class="news-category ${news.category}">${news.category}</span>
+                    <h3 class="news-title">${news.title}</h3>
+                    <div class="news-date">🕐 ${formatDate(news.date)} | 📰 ${news.source}</div>
+                    <p class="news-excerpt">${news.excerpt}</p>
+                    <a href="#" class="news-link">→ Ler notícia completa</a>
+                </div>
+            `;
+        }
+        
+        function createModCard(mod) {
+            return `
+                <div class="news-card">
+                    <span class="news-category mod">MOD</span>
+                    <h3 class="news-title">${mod.title}</h3>
+                    <div class="news-date">🕐 ${formatDate(mod.date)} | ⬇️ ${mod.downloads} downloads</div>
+                    <p class="news-excerpt">${mod.excerpt}</p>
+                    <a href="#" class="news-link">→ Download</a>
+                </div>
+            `;
+        }
+        
+        function fetchNews() {
+            // SIMULAÇÃO: Aqui você conectaria com uma API real
+            // Exemplo: fetch('https://api.fnf-news.com/latest')
+            
+            console.log('🔄 Buscando novas notícias...');
+            
+            // Simular delay de rede
+            setTimeout(() => {
+                // Escolher notícia aleatória para ser destaque
+                const heroNews = fnfNewsDatabase[Math.floor(Math.random() * fnfNewsDatabase.length)];
+                
+                document.getElementById('heroNews').innerHTML = createNewsCard(heroNews, true);
+                
+                // Outras notícias (excluindo a do hero)
+                const otherNews = fnfNewsDatabase.filter(n => n.id !== heroNews.id);
+                document.getElementById('newsGrid').innerHTML = otherNews.map(n => createNewsCard(n)).join('');
+                
+                // Mods populares
+                document.getElementById('modsGrid').innerHTML = popularMods.map(m => createModCard(m)).join('');
+                
+                showToast('✅ Notícias atualizadas!');
+            }, 1000);
+        }
+        
+        function forceUpdate() {
+            nextUpdate = 20 * 60;
+            fetchNews();
+            showToast('🔄 Atualização forçada!');
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--fnf-pink);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 10px;
+                font-family: 'Press Start 2P', cursive;
+                font-size: 0.8rem;
+                z-index: 1000;
+                animation: slideUp 0.3s;
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+        
+        // Carregar notícias iniciais
+        fetchNews();
+        
+        // Iniciar timer
+        timerInterval = setInterval(updateTimer, 1000);
+        
+        // Adicionar animação de entrada
+        document.head.insertAdjacentHTML('beforeend', `
+            <style>
+                @keyframes slideUp {
+                    from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                }
+            </style>
+        `);
+        
+        console.log('🎤 FNF News Hub iniciado!');
+        console.log('⏱️ Próxima atualização em 20 minutos');
+    </script>
+</body>
+</html>
+
